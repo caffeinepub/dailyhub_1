@@ -31,10 +31,30 @@ import {
 
 type Filter = "all" | "active" | "completed";
 
-function priorityStyle(p: string) {
-  if (p === "High") return "bg-rose-100 text-rose-600 border-0";
-  if (p === "Medium") return "bg-amber-100 text-amber-600 border-0";
-  return "bg-green-100 text-green-600 border-0";
+function priorityBadge(p: string) {
+  if (p === "High")
+    return {
+      style: {
+        background: "oklch(0.72 0.18 75 / 0.15)",
+        color: "oklch(0.78 0.18 75)",
+        border: "1px solid oklch(0.72 0.18 75 / 0.3)",
+      },
+    };
+  if (p === "Medium")
+    return {
+      style: {
+        background: "oklch(0.65 0.22 200 / 0.12)",
+        color: "oklch(0.65 0.22 200)",
+        border: "1px solid oklch(0.65 0.22 200 / 0.3)",
+      },
+    };
+  return {
+    style: {
+      background: "oklch(0.58 0.02 80 / 0.12)",
+      color: "oklch(0.58 0.02 80)",
+      border: "1px solid oklch(0.58 0.02 80 / 0.3)",
+    },
+  };
 }
 
 type TaskForm = { title: string; dueDate: string; priority: string };
@@ -177,38 +197,70 @@ export default function Tasks() {
   const isSaving = createTask.isPending || updateTask.isPending;
 
   return (
-    <div className="p-8 max-w-4xl">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 md:p-8 max-w-4xl">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Tasks</h1>
+          <h1
+            className="font-display text-xl md:text-2xl font-bold"
+            style={{
+              background:
+                "linear-gradient(135deg, oklch(0.92 0.025 75), oklch(0.72 0.18 75))",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
+          >
+            Tasks
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
             {displayTasks.filter((t) => !t.completed).length} pending ·{" "}
             {displayTasks.filter((t) => t.completed).length} completed
           </p>
         </div>
-        <Button
+        <button
+          type="button"
           onClick={openCreate}
-          className="bg-primary text-primary-foreground"
+          className="btn-gold flex items-center gap-2 px-4 py-2 rounded-lg text-sm"
           data-ocid="tasks.add_task.button"
         >
-          <Plus size={16} className="mr-2" /> Add Task
-        </Button>
+          <Plus size={16} />
+          <span className="hidden sm:inline">Add Task</span>
+          <span className="sm:hidden">Add</span>
+        </button>
       </div>
 
       <Tabs
         value={filter}
         onValueChange={(v) => setFilter(v as Filter)}
-        className="mb-6"
+        className="mb-4 md:mb-6"
       >
-        <TabsList className="bg-card shadow-card">
-          <TabsTrigger value="all" data-ocid="tasks.all.tab">
+        <TabsList
+          className="w-full sm:w-auto border-0"
+          style={{
+            background: "oklch(0.16 0.025 255 / 0.8)",
+            border: "1px solid oklch(0.65 0.15 200 / 0.2)",
+          }}
+        >
+          <TabsTrigger
+            value="all"
+            data-ocid="tasks.all.tab"
+            className="flex-1 sm:flex-none"
+          >
             All ({displayTasks.length})
           </TabsTrigger>
-          <TabsTrigger value="active" data-ocid="tasks.active.tab">
+          <TabsTrigger
+            value="active"
+            data-ocid="tasks.active.tab"
+            className="flex-1 sm:flex-none"
+          >
             Active ({displayTasks.filter((t) => !t.completed).length})
           </TabsTrigger>
-          <TabsTrigger value="completed" data-ocid="tasks.completed.tab">
-            Completed ({displayTasks.filter((t) => t.completed).length})
+          <TabsTrigger
+            value="completed"
+            data-ocid="tasks.completed.tab"
+            className="flex-1 sm:flex-none"
+          >
+            Done ({displayTasks.filter((t) => t.completed).length})
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -224,12 +276,13 @@ export default function Tasks() {
 
       {filtered.length === 0 && !isLoading && (
         <div
-          className="bg-card rounded-2xl shadow-card p-12 text-center"
+          className="holo-card rounded-2xl p-12 text-center"
           data-ocid="tasks.empty_state"
         >
           <CheckSquare
             size={40}
-            className="text-muted-foreground mx-auto mb-3"
+            className="mx-auto mb-3"
+            style={{ color: "oklch(0.65 0.22 200)" }}
           />
           <p className="font-semibold text-foreground">No tasks here</p>
           <p className="text-muted-foreground text-sm mt-1">
@@ -238,17 +291,18 @@ export default function Tasks() {
         </div>
       )}
 
-      <div className="bg-card rounded-2xl shadow-card overflow-hidden">
+      <div className="holo-card rounded-2xl overflow-hidden">
         {filtered.map((task, idx) => (
           <div
             key={task.id}
-            className="flex items-center gap-4 px-6 py-4 border-b border-border last:border-0 hover:bg-muted/20 transition-colors"
+            className="flex items-center gap-3 px-4 md:px-6 py-3 md:py-4 border-b border-border last:border-0 hover:bg-white/5 transition-colors"
             data-ocid={`tasks.item.${idx + 1}`}
           >
             <Checkbox
               checked={task.completed}
               onCheckedChange={() => toggleTask(task)}
               className="flex-shrink-0"
+              style={{ borderColor: "oklch(0.72 0.18 75 / 0.5)" }}
               data-ocid={`tasks.checkbox.${idx + 1}`}
             />
             <div className="flex-1 min-w-0">
@@ -261,16 +315,17 @@ export default function Tasks() {
                 Due {task.dueDate}
               </p>
             </div>
-            <Badge
-              className={`text-xs px-2 py-0.5 ${priorityStyle(task.priority)}`}
+            <span
+              className="text-xs px-2 py-0.5 rounded-full hidden sm:inline-flex font-medium"
+              style={priorityBadge(task.priority).style}
             >
               {task.priority}
-            </Badge>
+            </span>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => openEdit(task)}
-                className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                className="p-2 rounded-lg hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
                 data-ocid={`tasks.edit_button.${idx + 1}`}
               >
                 <Pencil size={14} />
@@ -292,7 +347,9 @@ export default function Tasks() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md" data-ocid="tasks.task.dialog">
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit Task" : "New Task"}</DialogTitle>
+            <DialogTitle className="font-display">
+              {editing ? "Edit Task" : "New Task"}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
@@ -352,6 +409,7 @@ export default function Tasks() {
             <Button
               onClick={handleSubmit}
               disabled={isSaving}
+              className="btn-gold"
               data-ocid="tasks.save.button"
             >
               {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

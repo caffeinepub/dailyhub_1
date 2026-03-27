@@ -36,20 +36,15 @@ const CATEGORY_ICONS: Record<
   Sports: Dumbbell,
 };
 
-const CATEGORY_BG: Record<string, string> = {
-  Electronics: "bg-blue-50",
-  Clothing: "bg-purple-50",
-  Home: "bg-green-50",
-  Books: "bg-amber-50",
-  Sports: "bg-rose-50",
-};
-
-const CATEGORY_ICON_STYLE: Record<string, string> = {
-  Electronics: "bg-blue-100 text-blue-600",
-  Clothing: "bg-purple-100 text-purple-600",
-  Home: "bg-green-100 text-green-600",
-  Books: "bg-amber-100 text-amber-600",
-  Sports: "bg-rose-100 text-rose-600",
+const CATEGORY_COLORS: Record<string, { bg: string; icon: string }> = {
+  Electronics: {
+    bg: "oklch(0.65 0.22 200 / 0.1)",
+    icon: "oklch(0.65 0.22 200)",
+  },
+  Clothing: { bg: "oklch(0.68 0.18 320 / 0.1)", icon: "oklch(0.68 0.18 320)" },
+  Home: { bg: "oklch(0.65 0.2 155 / 0.1)", icon: "oklch(0.65 0.2 155)" },
+  Books: { bg: "oklch(0.72 0.18 75 / 0.12)", icon: "oklch(0.72 0.18 75)" },
+  Sports: { bg: "oklch(0.65 0.18 25 / 0.1)", icon: "oklch(0.65 0.18 25)" },
 };
 
 const SAMPLE_PRODUCTS: Product[] = [
@@ -229,15 +224,26 @@ export default function Marketplace({
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 md:p-8">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Marketplace</h1>
+          <h1
+            className="font-display text-xl md:text-2xl font-bold"
+            style={{
+              background:
+                "linear-gradient(135deg, oklch(0.92 0.025 75), oklch(0.72 0.18 75))",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
+          >
+            Marketplace
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
             Discover and shop products
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {isLoggedIn && products.length === 0 && (
             <Button
               variant="outline"
@@ -251,33 +257,41 @@ export default function Marketplace({
               ) : (
                 <Sparkles size={14} className="mr-2" />
               )}
-              Load Products
+              <span className="hidden sm:inline">Load Products</span>
+              <span className="sm:hidden">Load</span>
             </Button>
           )}
           {isLoggedIn && (
-            <Button
+            <button
+              type="button"
               onClick={() => onNavigate("cart")}
-              className="bg-primary text-primary-foreground"
+              className="btn-gold flex items-center gap-2 px-4 py-2 rounded-lg text-sm"
               data-ocid="marketplace.cart.button"
             >
-              <ShoppingCart size={16} className="mr-2" /> View Cart
-            </Button>
+              <ShoppingCart size={16} />
+              <span className="hidden sm:inline">View Cart</span>
+              <span className="sm:hidden">Cart</span>
+            </button>
           )}
         </div>
       </div>
 
       {/* Search + filters */}
-      <div className="bg-card rounded-2xl shadow-card p-5 mb-6">
-        <div className="relative mb-4">
+      <div className="holo-card rounded-2xl p-4 md:p-5 mb-4 md:mb-6">
+        <div className="relative mb-3 md:mb-4">
           <Search
             size={15}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
           />
           <Input
-            placeholder="Search products by name or category..."
+            placeholder="Search products..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-background"
+            className="pl-9"
+            style={{
+              background: "oklch(0.12 0.025 255 / 0.8)",
+              borderColor: "oklch(0.65 0.15 200 / 0.25)",
+            }}
             data-ocid="marketplace.search_input"
           />
         </div>
@@ -287,11 +301,21 @@ export default function Marketplace({
               type="button"
               key={cat}
               onClick={() => setCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              className="px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
+              style={
                 category === cat
-                  ? "bg-accent text-accent-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              }`}
+                  ? {
+                      background:
+                        "linear-gradient(135deg, oklch(0.72 0.18 75 / 0.25), oklch(0.65 0.22 200 / 0.15))",
+                      color: "oklch(0.78 0.18 75)",
+                      border: "1px solid oklch(0.72 0.18 75 / 0.4)",
+                    }
+                  : {
+                      background: "oklch(0.20 0.03 260 / 0.8)",
+                      color: "oklch(0.58 0.02 80)",
+                      border: "1px solid oklch(0.65 0.15 200 / 0.15)",
+                    }
+              }
               data-ocid="marketplace.category.tab"
             >
               {cat}
@@ -311,12 +335,13 @@ export default function Marketplace({
 
       {filtered.length === 0 && !isLoading && (
         <div
-          className="bg-card rounded-2xl shadow-card p-12 text-center"
+          className="holo-card rounded-2xl p-12 text-center"
           data-ocid="marketplace.empty_state"
         >
           <ShoppingBag
             size={40}
-            className="text-muted-foreground mx-auto mb-3"
+            className="mx-auto mb-3"
+            style={{ color: "oklch(0.65 0.22 200)" }}
           />
           <p className="font-semibold text-foreground">No products found</p>
           <p className="text-muted-foreground text-sm mt-1">
@@ -325,32 +350,46 @@ export default function Marketplace({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
         {filtered.map((product, i) => {
           const Icon = CATEGORY_ICONS[product.category] ?? ShoppingBag;
-          const bgClass = CATEGORY_BG[product.category] ?? "bg-gray-50";
-          const iconStyle =
-            CATEGORY_ICON_STYLE[product.category] ??
-            "bg-gray-100 text-gray-600";
+          const colors = CATEGORY_COLORS[product.category] ?? {
+            bg: "oklch(0.20 0.03 260 / 0.5)",
+            icon: "oklch(0.58 0.02 80)",
+          };
           return (
             <div
               key={product.id}
-              className="bg-card rounded-2xl shadow-card overflow-hidden hover:shadow-card-md transition-shadow group"
+              className="holo-card rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer"
               data-ocid={`marketplace.product.item.${i + 1}`}
             >
               <div
-                className={`h-32 flex items-center justify-center ${bgClass}`}
+                className="h-28 md:h-32 flex items-center justify-center"
+                style={{ background: colors.bg }}
               >
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center ${iconStyle} group-hover:scale-110 transition-transform`}
+                  className="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+                  style={{
+                    background: `${colors.bg}`,
+                    border: `1px solid ${colors.icon}40`,
+                  }}
                 >
-                  <Icon size={26} />
+                  <span style={{ color: colors.icon }}>
+                    <Icon size={24} />
+                  </span>
                 </div>
               </div>
-              <div className="p-4">
-                <Badge variant="outline" className="text-xs mb-2">
+              <div className="p-3 md:p-4">
+                <span
+                  className="text-xs px-2 py-0.5 rounded-full inline-block mb-2 font-medium"
+                  style={{
+                    background: `${colors.bg}`,
+                    color: colors.icon,
+                    border: `1px solid ${colors.icon}40`,
+                  }}
+                >
                   {product.category}
-                </Badge>
+                </span>
                 <h3 className="font-semibold text-sm text-foreground leading-tight mb-1">
                   {product.name}
                 </h3>
@@ -358,7 +397,10 @@ export default function Marketplace({
                   {product.description}
                 </p>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="font-bold text-foreground">
+                  <span
+                    className="font-bold"
+                    style={{ color: "oklch(0.72 0.18 75)" }}
+                  >
                     ${product.price.toFixed(2)}
                   </span>
                   <div className="flex items-center gap-1">
@@ -368,11 +410,13 @@ export default function Marketplace({
                         size={11}
                         fill={
                           j < Math.round(product.rating)
-                            ? "#F2C94C"
+                            ? "oklch(0.72 0.18 75)"
                             : "transparent"
                         }
                         stroke={
-                          j < Math.round(product.rating) ? "#F2C94C" : "#9ca3af"
+                          j < Math.round(product.rating)
+                            ? "oklch(0.72 0.18 75)"
+                            : "oklch(0.58 0.02 80)"
                         }
                       />
                     ))}
@@ -381,14 +425,15 @@ export default function Marketplace({
                     </span>
                   </div>
                 </div>
-                <Button
-                  className="w-full bg-primary text-primary-foreground text-sm h-9"
+                <button
+                  type="button"
+                  className="btn-gold w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm"
                   onClick={() => handleAddToCart(product)}
                   disabled={addToCart.isPending}
                   data-ocid={`marketplace.add_to_cart.button.${i + 1}`}
                 >
-                  <ShoppingCart size={14} className="mr-2" /> Add to Cart
-                </Button>
+                  <ShoppingCart size={14} /> Add to Cart
+                </button>
               </div>
             </div>
           );

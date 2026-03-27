@@ -17,6 +17,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       colors: {
         border: "oklch(var(--border))",
@@ -76,8 +77,10 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        card: "0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.04)",
-        "card-md": "0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05)",
+        holo: "0 0 30px oklch(0.65 0.22 200 / 0.3), 0 0 60px oklch(0.65 0.15 320 / 0.15)",
+        card: "0 4px 24px oklch(0 0 0 / 0.4)",
+        "card-md": "0 8px 32px oklch(0 0 0 / 0.5), 0 0 40px oklch(0.65 0.22 200 / 0.08)",
+        gold: "0 2px 12px oklch(0.72 0.18 75 / 0.35)",
       },
       keyframes: {
         "accordion-down": {

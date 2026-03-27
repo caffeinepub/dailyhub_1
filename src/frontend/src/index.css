@@ -1,80 +1,260 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@property --holo-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes holo-shimmer {
+  0% {
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  50% {
+    filter: hue-rotate(180deg) brightness(1.25);
+  }
+  100% {
+    filter: hue-rotate(360deg) brightness(1);
+  }
+}
+
+@keyframes holo-rotate {
+  from {
+    --holo-angle: 0deg;
+  }
+  to {
+    --holo-angle: 360deg;
+  }
+}
+
+@keyframes holo-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-2%, -3%);
+  }
+  20% {
+    transform: translate(3%, 2%);
+  }
+  30% {
+    transform: translate(-1%, 4%);
+  }
+  40% {
+    transform: translate(4%, -2%);
+  }
+  50% {
+    transform: translate(-3%, 1%);
+  }
+  60% {
+    transform: translate(2%, 3%);
+  }
+  70% {
+    transform: translate(-4%, -1%);
+  }
+  80% {
+    transform: translate(1%, -4%);
+  }
+  90% {
+    transform: translate(3%, 3%);
+  }
+}
+
 @layer base {
   :root {
     --radius: 0.75rem;
-    --background: 0.968 0.008 245;
-    --foreground: 0.185 0.018 264;
-    --card: 1 0 0;
-    --card-foreground: 0.185 0.018 264;
-    --popover: 1 0 0;
-    --popover-foreground: 0.185 0.018 264;
-    --primary: 0.285 0.04 230;
-    --primary-foreground: 0.985 0 0;
-    --secondary: 0.945 0.01 245;
-    --secondary-foreground: 0.285 0.04 230;
-    --muted: 0.945 0.01 245;
-    --muted-foreground: 0.545 0.038 240;
-    --accent: 0.55 0.195 262;
-    --accent-foreground: 0.985 0 0;
-    --destructive: 0.6 0.115 14;
-    --destructive-foreground: 0.985 0 0;
-    --border: 0.905 0.012 245;
-    --input: 0.905 0.012 245;
-    --ring: 0.55 0.195 262;
-    --chart-1: 0.55 0.195 262;
-    --chart-2: 0.65 0.15 155;
-    --chart-3: 0.75 0.12 85;
-    --chart-4: 0.6 0.115 14;
-    --chart-5: 0.5 0.17 300;
-    --sidebar: 0.265 0.038 230;
-    --sidebar-foreground: 0.92 0.01 240;
-    --sidebar-primary: 0.55 0.195 262;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.235 0.037 228;
-    --sidebar-accent-foreground: 0.92 0.01 240;
-    --sidebar-border: 0.31 0.043 225;
-    --sidebar-ring: 0.55 0.195 262;
+
+    /* ── Vintage Holographic Palette ── */
+    --background: 0.12 0.025 255;
+    --foreground: 0.92 0.025 75;
+
+    --card: 0.16 0.025 255;
+    --card-foreground: 0.92 0.025 75;
+
+    --popover: 0.15 0.028 255;
+    --popover-foreground: 0.92 0.025 75;
+
+    --primary: 0.72 0.18 75;
+    --primary-foreground: 0.1 0.02 75;
+
+    --secondary: 0.2 0.03 260;
+    --secondary-foreground: 0.85 0.02 75;
+
+    --muted: 0.2 0.03 260;
+    --muted-foreground: 0.58 0.02 80;
+
+    --accent: 0.65 0.22 200;
+    --accent-foreground: 0.08 0.02 200;
+
+    --destructive: 0.58 0.2 25;
+    --destructive-foreground: 0.98 0 0;
+
+    --border: 0.65 0.15 200 / 20%;
+    --input: 0.22 0.03 260;
+    --ring: 0.72 0.18 75;
+
+    --chart-1: 0.72 0.18 75;
+    --chart-2: 0.65 0.22 200;
+    --chart-3: 0.68 0.18 320;
+    --chart-4: 0.62 0.2 155;
+    --chart-5: 0.6 0.18 280;
+
+    --sidebar: 0.1 0.03 260;
+    --sidebar-foreground: 0.88 0.02 75;
+    --sidebar-primary: 0.72 0.18 75;
+    --sidebar-primary-foreground: 0.1 0.02 75;
+    --sidebar-accent: 0.16 0.03 255;
+    --sidebar-accent-foreground: 0.88 0.02 75;
+    --sidebar-border: 0.65 0.15 200 / 15%;
+    --sidebar-ring: 0.65 0.22 200;
   }
 
   .dark {
-    --background: 0.185 0.018 264;
-    --foreground: 0.968 0.008 245;
-    --card: 0.235 0.037 228;
-    --card-foreground: 0.968 0.008 245;
-    --popover: 0.235 0.037 228;
-    --popover-foreground: 0.968 0.008 245;
-    --primary: 0.55 0.195 262;
-    --primary-foreground: 0.985 0 0;
-    --secondary: 0.285 0.04 230;
-    --secondary-foreground: 0.968 0.008 245;
-    --muted: 0.285 0.04 230;
-    --muted-foreground: 0.65 0.038 240;
-    --accent: 0.55 0.195 262;
-    --accent-foreground: 0.985 0 0;
-    --destructive: 0.6 0.115 14;
-    --destructive-foreground: 0.985 0 0;
-    --border: 1 0 0 / 10%;
-    --input: 1 0 0 / 15%;
-    --ring: 0.55 0.195 262;
-    --sidebar: 0.235 0.037 228;
-    --sidebar-foreground: 0.92 0.01 240;
-    --sidebar-primary: 0.55 0.195 262;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.265 0.038 230;
-    --sidebar-accent-foreground: 0.92 0.01 240;
-    --sidebar-border: 1 0 0 / 10%;
-    --sidebar-ring: 0.55 0.195 262;
+    --background: 0.12 0.025 255;
+    --foreground: 0.92 0.025 75;
+    --card: 0.16 0.025 255;
+    --card-foreground: 0.92 0.025 75;
+    --popover: 0.15 0.028 255;
+    --popover-foreground: 0.92 0.025 75;
+    --primary: 0.72 0.18 75;
+    --primary-foreground: 0.1 0.02 75;
+    --secondary: 0.2 0.03 260;
+    --secondary-foreground: 0.85 0.02 75;
+    --muted: 0.2 0.03 260;
+    --muted-foreground: 0.58 0.02 80;
+    --accent: 0.65 0.22 200;
+    --accent-foreground: 0.08 0.02 200;
+    --destructive: 0.58 0.2 25;
+    --destructive-foreground: 0.98 0 0;
+    --border: 0.65 0.15 200 / 20%;
+    --input: 0.22 0.03 260;
+    --ring: 0.72 0.18 75;
+    --sidebar: 0.1 0.03 260;
+    --sidebar-foreground: 0.88 0.02 75;
+    --sidebar-primary: 0.72 0.18 75;
+    --sidebar-primary-foreground: 0.1 0.02 75;
+    --sidebar-accent: 0.16 0.03 255;
+    --sidebar-accent-foreground: 0.88 0.02 75;
+    --sidebar-border: 0.65 0.15 200 / 15%;
+    --sidebar-ring: 0.65 0.22 200;
   }
 
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Vintage grain texture overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: repeating-radial-gradient(
+        circle at 1px 1px,
+        oklch(0.9 0 0) 1px,
+        transparent 0
+      ),
+      repeating-radial-gradient(
+        circle at 3px 3px,
+        oklch(0.6 0 0) 1px,
+        transparent 0
+      );
+    background-size: 4px 4px, 8px 8px;
+    animation: grain 0.5s steps(2) infinite;
+  }
+}
+
+@layer components {
+  /* ── Holographic border ── */
+  .holo-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .holo-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--holo-angle, 0deg),
+      oklch(0.65 0.22 200),
+      oklch(0.7 0.2 280),
+      oklch(0.72 0.18 75),
+      oklch(0.68 0.2 320),
+      oklch(0.65 0.22 200)
+    );
+    animation: holo-rotate 4s linear infinite;
+    z-index: -1;
+    opacity: 0.6;
+  }
+
+  /* ── Holographic card ── */
+  .holo-card {
+    background: oklch(0.16 0.025 255 / 0.85);
+    border: 1px solid oklch(0.65 0.15 200 / 0.25);
+    box-shadow: 0 4px 24px oklch(0 0 0 / 0.5), 0 0 40px
+      oklch(0.65 0.22 200 / 0.08), inset 0 1px 0 oklch(0.72 0.18 75 / 0.08);
+    backdrop-filter: blur(12px);
+  }
+  .holo-card:hover {
+    border-color: oklch(0.65 0.22 200 / 0.4);
+    box-shadow: 0 8px 32px oklch(0 0 0 / 0.5), 0 0 60px
+      oklch(0.65 0.22 200 / 0.15), inset 0 1px 0 oklch(0.72 0.18 75 / 0.12);
+  }
+
+  /* ── Holographic text ── */
+  .holo-text {
+    background: linear-gradient(
+      135deg,
+      oklch(0.72 0.18 75) 0%,
+      oklch(0.65 0.22 200) 40%,
+      oklch(0.68 0.2 320) 60%,
+      oklch(0.72 0.18 75) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: holo-shimmer 4s ease infinite;
+  }
+
+  /* ── Gold gradient button ── */
+  .btn-gold {
+    background: linear-gradient(
+      135deg,
+      oklch(0.72 0.18 75) 0%,
+      oklch(0.78 0.16 85) 50%,
+      oklch(0.7 0.2 65) 100%
+    );
+    color: oklch(0.1 0.02 75);
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 12px oklch(0.72 0.18 75 / 0.35);
+  }
+  .btn-gold:hover {
+    box-shadow: 0 4px 20px oklch(0.72 0.18 75 / 0.5);
+    transform: translateY(-1px);
   }
 }

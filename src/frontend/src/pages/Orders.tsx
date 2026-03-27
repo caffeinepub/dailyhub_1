@@ -19,7 +19,6 @@ export default function Orders() {
     return products.find((p) => p.id === productId)?.name ?? productId;
   }
 
-  // Chart data: group orders by date
   const chartData = orders
     .slice()
     .sort((a, b) => Number(a.createdAt) - Number(b.createdAt))
@@ -31,7 +30,6 @@ export default function Orders() {
       amount: order.totalAmount,
     }));
 
-  // Sample orders for initial display
   const sampleOrders = [
     {
       id: "o1",
@@ -72,7 +70,7 @@ export default function Orders() {
   if (isLoading) {
     return (
       <div
-        className="p-8 flex items-center gap-2 text-muted-foreground"
+        className="p-4 md:p-8 flex items-center gap-2 text-muted-foreground"
         data-ocid="orders.loading_state"
       >
         <Loader2 className="animate-spin" size={16} /> Loading orders...
@@ -81,9 +79,20 @@ export default function Orders() {
   }
 
   return (
-    <div className="p-8 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-foreground">Order History</h1>
+    <div className="p-4 md:p-8 max-w-4xl">
+      <div className="mb-6 md:mb-8">
+        <h1
+          className="font-display text-xl md:text-2xl font-bold"
+          style={{
+            background:
+              "linear-gradient(135deg, oklch(0.92 0.025 75), oklch(0.72 0.18 75))",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+          }}
+        >
+          Order History
+        </h1>
         <p className="text-muted-foreground text-sm mt-1">
           {displayOrders.length} total orders
         </p>
@@ -91,28 +100,34 @@ export default function Orders() {
 
       {/* Spending chart */}
       {displayChartData.length > 0 && (
-        <div className="bg-card rounded-2xl shadow-card p-6 mb-6">
-          <h2 className="font-semibold text-foreground mb-5">
+        <div className="holo-card rounded-2xl p-4 md:p-6 mb-4 md:mb-6">
+          <h2
+            className="font-display font-semibold mb-4 md:mb-5"
+            style={{ color: "oklch(0.78 0.18 75)" }}
+          >
             Spending Overview
           </h2>
-          <div className="h-48">
+          <div className="h-40 md:h-48">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={displayChartData}>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="oklch(0.905 0.012 245)"
+                  stroke="oklch(0.65 0.15 200 / 0.15)"
                 />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11, fill: "oklch(0.545 0.038 240)" }}
+                  tick={{ fontSize: 10, fill: "oklch(0.58 0.02 80)" }}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "oklch(0.545 0.038 240)" }}
+                  tick={{ fontSize: 10, fill: "oklch(0.58 0.02 80)" }}
+                  width={45}
                 />
                 <Tooltip
                   contentStyle={{
                     borderRadius: "8px",
-                    border: "1px solid oklch(0.905 0.012 245)",
+                    border: "1px solid oklch(0.65 0.15 200 / 0.3)",
+                    background: "oklch(0.16 0.025 255)",
+                    color: "oklch(0.92 0.025 75)",
                     fontSize: 12,
                   }}
                   formatter={(value: number) => [
@@ -123,10 +138,10 @@ export default function Orders() {
                 <Line
                   type="monotone"
                   dataKey="amount"
-                  stroke="oklch(0.55 0.195 262)"
+                  stroke="oklch(0.72 0.18 75)"
                   strokeWidth={2.5}
-                  dot={{ fill: "oklch(0.55 0.195 262)", r: 4 }}
-                  activeDot={{ r: 6 }}
+                  dot={{ fill: "oklch(0.72 0.18 75)", r: 4 }}
+                  activeDot={{ r: 6, fill: "oklch(0.65 0.22 200)" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -136,12 +151,13 @@ export default function Orders() {
 
       {displayOrders.length === 0 && (
         <div
-          className="bg-card rounded-2xl shadow-card p-16 text-center"
+          className="holo-card rounded-2xl p-16 text-center"
           data-ocid="orders.empty_state"
         >
           <ClipboardList
             size={48}
-            className="text-muted-foreground mx-auto mb-4"
+            className="mx-auto mb-4"
+            style={{ color: "oklch(0.65 0.22 200)" }}
           />
           <p className="font-semibold text-foreground text-lg">No orders yet</p>
           <p className="text-muted-foreground text-sm mt-2">
@@ -150,14 +166,20 @@ export default function Orders() {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-3 md:space-y-4">
         {displayOrders.map((order, i) => (
           <div
             key={order.id}
-            className="bg-card rounded-2xl shadow-card overflow-hidden"
+            className="holo-card rounded-2xl overflow-hidden"
             data-ocid={`orders.item.${i + 1}`}
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-muted/20 border-b border-border">
+            <div
+              className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4 border-b border-border"
+              style={{
+                background:
+                  "linear-gradient(90deg, oklch(0.72 0.18 75 / 0.06), oklch(0.65 0.22 200 / 0.04))",
+              }}
+            >
               <div>
                 <p className="font-semibold text-sm text-foreground">
                   Order #{order.id.slice(0, 8).toUpperCase()}
@@ -173,30 +195,46 @@ export default function Orders() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-bold text-foreground">
+                <p
+                  className="font-bold"
+                  style={{ color: "oklch(0.72 0.18 75)" }}
+                >
                   ${order.totalAmount.toFixed(2)}
                 </p>
-                <Badge className="bg-green-100 text-green-600 border-0 text-xs mt-1">
+                <span
+                  className="text-xs px-2 py-0.5 rounded-full inline-block mt-1 font-medium"
+                  style={{
+                    background: "oklch(0.65 0.2 155 / 0.15)",
+                    color: "oklch(0.65 0.2 155)",
+                    border: "1px solid oklch(0.65 0.2 155 / 0.3)",
+                  }}
+                >
                   Completed
-                </Badge>
+                </span>
               </div>
             </div>
-            <div className="px-6 py-4">
+            <div className="px-4 md:px-6 py-3 md:py-4">
               <div className="space-y-2">
                 {order.items.map((item, j) => (
                   <div
                     key={`item-${String(j)}`}
                     className="flex items-center justify-between text-sm"
                   >
-                    <div className="flex items-center gap-2">
-                      <Package size={14} className="text-muted-foreground" />
-                      <span className="text-foreground">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Package
+                        size={14}
+                        className="text-muted-foreground flex-shrink-0"
+                      />
+                      <span className="text-foreground truncate">
                         {getProductName(item.productId)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 text-muted-foreground">
+                    <div className="flex items-center gap-3 text-muted-foreground flex-shrink-0 ml-2">
                       <span>×{Number(item.quantity)}</span>
-                      <span className="font-medium text-foreground">
+                      <span
+                        className="font-medium"
+                        style={{ color: "oklch(0.72 0.18 75)" }}
+                      >
                         ${(item.price * Number(item.quantity)).toFixed(2)}
                       </span>
                     </div>

@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Book,
@@ -15,8 +13,7 @@ import {
   ShoppingBag,
   Star,
 } from "lucide-react";
-import { useMemo } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Page } from "../App";
 import { useInternetIdentity } from "../hooks/useInternetIdentity";
 import { useGetEvents, useGetProducts, useGetTasks } from "../hooks/useQueries";
@@ -32,12 +29,15 @@ const CATEGORY_ICONS: Record<
   Sports: Dumbbell,
 };
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Electronics: "bg-blue-100 text-blue-600",
-  Clothing: "bg-purple-100 text-purple-600",
-  Home: "bg-green-100 text-green-600",
-  Books: "bg-amber-100 text-amber-600",
-  Sports: "bg-rose-100 text-rose-600",
+const CATEGORY_COLORS: Record<string, { bg: string; icon: string }> = {
+  Electronics: {
+    bg: "oklch(0.65 0.22 200 / 0.1)",
+    icon: "oklch(0.65 0.22 200)",
+  },
+  Clothing: { bg: "oklch(0.68 0.18 320 / 0.1)", icon: "oklch(0.68 0.18 320)" },
+  Home: { bg: "oklch(0.65 0.2 155 / 0.1)", icon: "oklch(0.65 0.2 155)" },
+  Books: { bg: "oklch(0.72 0.18 75 / 0.12)", icon: "oklch(0.72 0.18 75)" },
+  Sports: { bg: "oklch(0.65 0.18 25 / 0.1)", icon: "oklch(0.65 0.18 25)" },
 };
 
 function getGreeting() {
@@ -47,10 +47,28 @@ function getGreeting() {
   return "Good evening";
 }
 
-function priorityColor(p: string) {
-  if (p === "High") return "bg-rose-100 text-rose-600";
-  if (p === "Medium") return "bg-amber-100 text-amber-600";
-  return "bg-green-100 text-green-600";
+function priorityBadge(p: string): {
+  bg: string;
+  color: string;
+  border: string;
+} {
+  if (p === "High")
+    return {
+      bg: "oklch(0.72 0.18 75 / 0.12)",
+      color: "oklch(0.78 0.18 75)",
+      border: "oklch(0.72 0.18 75 / 0.3)",
+    };
+  if (p === "Medium")
+    return {
+      bg: "oklch(0.65 0.22 200 / 0.12)",
+      color: "oklch(0.65 0.22 200)",
+      border: "oklch(0.65 0.22 200 / 0.3)",
+    };
+  return {
+    bg: "oklch(0.58 0.02 80 / 0.12)",
+    color: "oklch(0.58 0.02 80)",
+    border: "oklch(0.58 0.02 80 / 0.3)",
+  };
 }
 
 export default function Dashboard({
@@ -89,7 +107,6 @@ export default function Dashboard({
     ? identity.getPrincipal().toString().slice(0, 8)
     : "there";
 
-  // Sample events if none loaded yet
   const displayEvents =
     todayEvents.length > 0
       ? todayEvents
@@ -220,14 +237,14 @@ export default function Dashboard({
           .slice(0, 6);
 
   return (
-    <div className="p-8 max-w-7xl">
+    <div className="p-4 md:p-8 max-w-7xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="font-display text-xl md:text-3xl font-bold holo-text">
             {getGreeting()}, {isLoggedIn ? principalName : "User"}!
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
               year: "numeric",
@@ -239,20 +256,21 @@ export default function Dashboard({
       </div>
 
       {/* Two-column row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-8">
         {/* Schedule */}
-        <div className="bg-card rounded-2xl shadow-card p-6">
-          <div className="flex items-center justify-between mb-5">
+        <div className="holo-card rounded-2xl p-4 md:p-6">
+          <div className="flex items-center justify-between mb-4 md:mb-5">
             <div className="flex items-center gap-2">
-              <Calendar size={18} className="text-accent" />
-              <h2 className="font-semibold text-foreground">
+              <Calendar size={18} style={{ color: "oklch(0.65 0.22 200)" }} />
+              <h2 className="font-semibold text-foreground text-sm md:text-base">
                 Your Daily Schedule
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("planner")}
-              className="text-xs text-accent hover:underline flex items-center gap-1 font-medium"
+              className="text-xs hover:underline flex items-center gap-1 font-medium"
+              style={{ color: "oklch(0.65 0.22 200)" }}
               data-ocid="dashboard.planner.link"
             >
               View all <ChevronRight size={12} />
@@ -269,10 +287,14 @@ export default function Dashboard({
             {displayEvents.map((ev) => (
               <div
                 key={ev.id}
-                className="flex items-center gap-3 p-3 rounded-xl bg-background"
+                className="flex items-center gap-3 p-3 rounded-xl"
+                style={{
+                  background: "oklch(0.12 0.025 255 / 0.6)",
+                  border: "1px solid oklch(0.65 0.15 200 / 0.15)",
+                }}
               >
                 <div
-                  className="w-3 h-3 rounded-full flex-shrink-0"
+                  className="w-3 h-3 rounded-full flex-shrink-0 ring-2 ring-current/20"
                   style={{ backgroundColor: ev.color || "#2F80ED" }}
                 />
                 <div className="flex-1 min-w-0">
@@ -290,7 +312,8 @@ export default function Dashboard({
             <button
               type="button"
               onClick={() => onNavigate("planner")}
-              className="mt-4 w-full text-xs text-accent hover:underline text-center font-medium"
+              className="mt-4 w-full text-xs hover:underline text-center font-medium"
+              style={{ color: "oklch(0.65 0.22 200)" }}
               data-ocid="dashboard.login_for_schedule.button"
             >
               Sign in to manage your schedule
@@ -299,67 +322,86 @@ export default function Dashboard({
         </div>
 
         {/* Pending Tasks */}
-        <div className="bg-card rounded-2xl shadow-card p-6">
-          <div className="flex items-center justify-between mb-5">
+        <div className="holo-card rounded-2xl p-4 md:p-6">
+          <div className="flex items-center justify-between mb-4 md:mb-5">
             <div className="flex items-center gap-2">
-              <CheckSquare size={18} className="text-accent" />
-              <h2 className="font-semibold text-foreground">Pending Tasks</h2>
+              <CheckSquare size={18} style={{ color: "oklch(0.72 0.18 75)" }} />
+              <h2 className="font-semibold text-foreground text-sm md:text-base">
+                Pending Tasks
+              </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("tasks")}
-              className="text-xs text-accent hover:underline flex items-center gap-1 font-medium"
+              className="text-xs hover:underline flex items-center gap-1 font-medium"
+              style={{ color: "oklch(0.65 0.22 200)" }}
               data-ocid="dashboard.tasks.link"
             >
               View all <ChevronRight size={12} />
             </button>
           </div>
           <div className="space-y-3">
-            {displayTasks.map((task) => (
-              <div
-                key={task.id}
-                className="flex items-center gap-3 p-3 rounded-xl bg-background"
-              >
-                <div className="w-4 h-4 rounded border-2 border-border flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
-                    {task.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock size={10} /> Due {task.dueDate}
-                  </p>
-                </div>
-                <Badge
-                  className={`text-xs px-2 py-0.5 ${priorityColor(task.priority)} border-0`}
+            {displayTasks.map((task) => {
+              const pb = priorityBadge(task.priority);
+              return (
+                <div
+                  key={task.id}
+                  className="flex items-center gap-3 p-3 rounded-xl"
+                  style={{
+                    background: "oklch(0.12 0.025 255 / 0.6)",
+                    border: "1px solid oklch(0.65 0.15 200 / 0.15)",
+                  }}
                 >
-                  {task.priority}
-                </Badge>
-              </div>
-            ))}
+                  <div
+                    className="w-4 h-4 rounded flex-shrink-0"
+                    style={{ border: "2px solid oklch(0.72 0.18 75 / 0.5)" }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">
+                      {task.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock size={10} /> Due {task.dueDate}
+                    </p>
+                  </div>
+                  <span
+                    className="text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0"
+                    style={{
+                      background: pb.bg,
+                      color: pb.color,
+                      border: `1px solid ${pb.border}`,
+                    }}
+                  >
+                    {task.priority}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Marketplace */}
-      <div className="bg-card rounded-2xl shadow-card p-6">
-        <div className="flex items-center justify-between mb-5">
+      <div className="holo-card rounded-2xl p-4 md:p-6">
+        <div className="flex items-center justify-between mb-4 md:mb-5">
           <div className="flex items-center gap-2">
-            <ShoppingBag size={18} className="text-accent" />
-            <h2 className="font-semibold text-foreground">
+            <ShoppingBag size={18} style={{ color: "oklch(0.72 0.18 75)" }} />
+            <h2 className="font-semibold text-foreground text-sm md:text-base">
               Explore Marketplace
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("marketplace")}
-            className="text-xs text-accent hover:underline flex items-center gap-1 font-medium"
+            className="text-xs hover:underline flex items-center gap-1 font-medium"
+            style={{ color: "oklch(0.65 0.22 200)" }}
             data-ocid="dashboard.marketplace.link"
           >
             Browse all <ChevronRight size={12} />
           </button>
         </div>
 
-        <div className="relative mb-5">
+        <div className="relative mb-4 md:mb-5">
           <Search
             size={15}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -368,7 +410,11 @@ export default function Dashboard({
             placeholder="Search products..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-background border-border"
+            className="pl-9"
+            style={{
+              background: "oklch(0.12 0.025 255 / 0.8)",
+              borderColor: "oklch(0.65 0.15 200 / 0.25)",
+            }}
             data-ocid="dashboard.search_input"
           />
         </div>
@@ -376,21 +422,34 @@ export default function Dashboard({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {displayProducts.map((product, i) => {
             const Icon = CATEGORY_ICONS[product.category] ?? ShoppingBag;
-            const colorClass =
-              CATEGORY_COLORS[product.category] ?? "bg-gray-100 text-gray-600";
+            const colors = CATEGORY_COLORS[product.category] ?? {
+              bg: "oklch(0.20 0.03 260 / 0.5)",
+              icon: "oklch(0.58 0.02 80)",
+            };
             return (
               <div
                 key={product.id}
-                className="border border-border rounded-xl overflow-hidden hover:shadow-card-md transition-shadow"
+                className="rounded-xl overflow-hidden transition-all duration-300 hover:shadow-holo"
+                style={{
+                  border: "1px solid oklch(0.65 0.15 200 / 0.2)",
+                  background: "oklch(0.14 0.025 255 / 0.7)",
+                }}
                 data-ocid={`dashboard.product.item.${i + 1}`}
               >
                 <div
-                  className={`h-24 flex items-center justify-center ${colorClass.split(" ")[0]} bg-opacity-30`}
+                  className="h-24 flex items-center justify-center"
+                  style={{ background: colors.bg }}
                 >
                   <div
-                    className={`w-12 h-12 rounded-xl flex items-center justify-center ${colorClass}`}
+                    className="w-12 h-12 rounded-xl flex items-center justify-center"
+                    style={{
+                      background: `${colors.bg}`,
+                      border: `1px solid ${colors.icon}40`,
+                    }}
                   >
-                    <Icon size={22} />
+                    <span style={{ color: colors.icon }}>
+                      <Icon size={22} />
+                    </span>
                   </div>
                 </div>
                 <div className="p-3">
@@ -401,11 +460,20 @@ export default function Dashboard({
                     {product.category}
                   </p>
                   <div className="flex items-center justify-between mt-2">
-                    <span className="font-bold text-sm text-foreground">
+                    <span
+                      className="font-bold text-sm"
+                      style={{ color: "oklch(0.72 0.18 75)" }}
+                    >
                       ${product.price.toFixed(2)}
                     </span>
                     <div className="flex items-center gap-1">
-                      <Star size={11} fill="#F2C94C" stroke="#F2C94C" />
+                      <Star
+                        size={11}
+                        style={{
+                          fill: "oklch(0.72 0.18 75)",
+                          stroke: "oklch(0.72 0.18 75)",
+                        }}
+                      />
                       <span className="text-xs text-muted-foreground">
                         {product.rating.toFixed(1)}
                       </span>
@@ -414,7 +482,7 @@ export default function Dashboard({
                   <button
                     type="button"
                     onClick={() => onNavigate("marketplace")}
-                    className="mt-2 w-full text-xs bg-primary text-primary-foreground rounded-lg py-1.5 font-medium hover:bg-primary/90 transition-colors"
+                    className="btn-gold mt-2 w-full text-xs rounded-lg py-1.5 font-medium"
                     data-ocid={`dashboard.product.view_button.${i + 1}`}
                   >
                     View Item

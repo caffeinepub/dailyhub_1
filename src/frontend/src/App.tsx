@@ -29,7 +29,7 @@ export default function App() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-muted-foreground text-sm">Loading DailyHub...</p>
+          <p className="text-muted-foreground text-sm">Loading TaskerTech...</p>
         </div>
       </div>
     );
